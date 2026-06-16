@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Bristi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(to bottom, #0f172a, #1e293b, #0f172a);
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            filter: blur(0.5px);
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Envelope Styles */
+        .envelope-wrapper {
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: all 0.5s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.6));
+        }
+
+        .envelope {
+            position: relative;
+            width: 320px;
+            height: 200px;
+            background: linear-gradient(135deg, #faf5f0 0%, #fef3e2 100%);
+            border-radius: 2px;
+            border: 2px solid #fcd34d;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to bottom, #fbbf24 0%, #fef3e2 100%);
+            border-radius: 2px 2px 0 0;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+        }
+
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #fef3e2;
+        }
+
+        .envelope-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #fcd34d;
+            transform: translateX(-50%);
+        }
+
+        .envelope-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .envelope-text h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: #475569;
+            letter-spacing: 0.1em;
+        }
+
+        .envelope-text p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .envelope-stamp {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 3rem;
+            height: 3rem;
+            border: 2px solid #f87171;
+            background: #fef2f2;
+            opacity: 0.7;
+            transform: rotate(12deg);
+        }
+
+        /* Letter Styles */
+        .letter {
+            display: none;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: linear-gradient(to bottom, #faf5f0, #fef3e2);
+            border-radius: 0.5rem;
+            border: 1px solid #fcd34d;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+        }
+
+        .letter.open {
+            display: block;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 0.5rem;
+        }
+
+        .close-btn:hover {
+            color: #4b5563;
+        }
+
+        .letter-content {
+            color: #475569;
+            line-height: 1.8;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        .letter-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .letter-content p:first-of-type {
+            margin-top: 2rem;
+        }
+
+        .letter-divider {
+            font-size: 1.125rem;
+            font-style: italic;
+            color: #94a3b8;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .letter-closing {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Scrollbar styling */
+        .letter::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .letter::-webkit-scrollbar-track {
+            background: #f5f1e8;
+        }
+
+        .letter::-webkit-scrollbar-thumb {
+            background: #d4a574;
+            border-radius: 4px;
+        }
+
+        .letter::-webkit-scrollbar-thumb:hover {
+            background: #c39666;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div class="container">
+        <!-- Envelope -->
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-body"></div>
+                <div class="envelope-line"></div>
+                <div class="envelope-text">
+                    <h2>For Bristi</h2>
+                    <p>Click to open</p>
+                </div>
+                <div class="envelope-stamp"></div>
+            </div>
+        </div>
+
+        <!-- Letter -->
+        <div class="letter" id="letter">
+            <button class="close-btn" id="closeBtn">✕</button>
+            <div class="letter-content">
+                <p>Hi,</p>
+
+                <p>I know you don't know me, and honestly, that's what makes writing this so difficult.</p>
+
+                <p>For the last six months, you've somehow become a part of my daily life without ever meaning to. We have never really spoken, and to you, I'm probably just another follower among thousands, but I wanted to tell you something I've been carrying in my heart for a long time.</p>
+
+                <p>A little before I found your content, I lost my dad. Those were some of the darkest months of my life. Everything felt cold, empty, and distant. I was going through each day because I had to, not because I wanted to.</p>
+
+                <p>Then one day, I came across your content.</p>
+
+                <p>I don't know how to explain it properly, but your smile, your eyes, your energy, and the little moments you shared somehow brought warmth back into my days. Thinking about you became enough to quiet some of the noise in my head. On days when everything felt heavy, seeing one of your posts could genuinely make things feel a little lighter.</p>
+
+                <p>You never knew it, and you never had any reason to know it, but you helped someone more than you could possibly imagine.</p>
+
+                <p>I think I may have tried reaching out before and probably came across as awkward or annoying. If I did, I'm sorry. I was carrying a lot that I didn't know how to put into words.</p>
+
+                <p>This time, I just wanted to be honest.</p>
+
+                <p>I'm not writing this because I expect anything from you. I don't expect a reply, and I don't expect you to feel the same way. I simply wanted you to know that your existence made a difference in someone's life.</p>
+
+                <p>And if there's one thing I wish, it's that you knew me more than I want to know you. Because then maybe you would understand just how grateful I am for the light you brought into one of the darkest chapters of my life.</p>
+
+                <p className="letter-closing">Thank you for being you.</p>
+
+                <p className="letter-closing">Take care.</p>
+
+                <div class="letter-divider">✦</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Raindrops array
+        const raindrops = [];
+        for (let i = 0; i < 100; i++) {
+            raindrops.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                length: Math.random() * 15 + 10,
+                opacity: Math.random() * 0.5 + 0.3,
+                speed: Math.random() * 3 + 4,
+            });
+        }
+
+        // Smoke particles array
+        let particles = [];
+
+        // Animation loop
+        function animate() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw rain
+            ctx.strokeStyle = 'rgba(200, 220, 240, 0.4)';
+            ctx.lineWidth = 1.5;
+
+            raindrops.forEach((drop) => {
+                ctx.globalAlpha = drop.opacity;
+                ctx.beginPath();
+                ctx.moveTo(drop.x, drop.y);
+                ctx.lineTo(drop.x - 1, drop.y + drop.length);
+                ctx.stroke();
+
+                drop.y += drop.speed;
+                if (drop.y > canvas.height) {
+                    drop.y = -20;
+                    drop.x = Math.random() * canvas.width;
+                }
+            });
+
+            // Draw smoke
+            ctx.globalAlpha = 1;
+            particles.forEach((particle, index) => {
+                ctx.fillStyle = `rgba(200, 180, 160, ${particle.opacity})`;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.size += 0.5;
+                particle.opacity -= 0.02;
+
+                if (particle.opacity <= 0) {
+                    particles.splice(index, 1);
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Add smoke particles periodically
+        function addSmoke() {
+            for (let i = 0; i < 3; i++) {
+                particles.push({
+                    x: window.innerWidth / 2 + Math.random() * 200 - 100,
+                    y: window.innerHeight / 2 + Math.random() * 200,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: Math.random() * -2 - 1,
+                    size: Math.random() * 20 + 10,
+                    opacity: 0.6,
+                });
+            }
+        }
+
+        const smokeInterval = setInterval(addSmoke, 500);
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Envelope and letter interaction
+        const envelopeWrapper = document.getElementById('envelopeWrapper');
+        const letter = document.getElementById('letter');
+        const closeBtn = document.getElementById('closeBtn');
+
+        envelopeWrapper.addEventListener('click', () => {
+            envelopeWrapper.style.display = 'none';
+            letter.classList.add('open');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            letter.classList.remove('open');
+            envelopeWrapper.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
